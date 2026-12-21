@@ -2,13 +2,14 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    "helpers:pinGitHubActionDigests"
+    "helpers:pinGitHubActionDigests",
+    "group:allNonMajor"
   ],
   "timezone": "Europe/Istanbul",
   "dependencyDashboard": true,
   "dependencyDashboardTitle": "Dependency Dashboard",
   "dependencyDashboardAutoclose": true,
-  "prConcurrentLimit": 4,
+  "prConcurrentLimit": 3,
   "branchConcurrentLimit": 6,
   "prHourlyLimit": 2,
   "commitHourlyLimit": 2,
@@ -22,7 +23,7 @@
   "rangeStrategy": "bump",
   "commitMessagePrefix": "chore(deps):",
   "automergeType": "pr",
-  "platformAutomerge": false,
+  "platformAutomerge": true,
   "automergeStrategy": "squash",
   "semanticCommits": "enabled",
   "rebaseWhen": "behind-base-branch",
@@ -32,13 +33,9 @@
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": [
-      "before 6am on monday"
+      "* 3-6 1 * *"
     ],
-    "automerge": false,
-    "addLabels": [
-      "automerge:enabled",
-      "risk:low"
-    ]
+    "automerge": true
   },
   "customManagers": [
     {
@@ -55,32 +52,20 @@
   ],
   "packageRules": [
     {
-      "description": "Automerge low-risk patch, digest, pin, and lockfile maintenance updates after CI and release-age checks.",
-      "matchUpdateTypes": [
-        "patch",
-        "digest",
-        "pin",
-        "lockFileMaintenance"
-      ],
-      "automerge": false,
-      "addLabels": [
-        "automerge:enabled"
-      ]
-    },
-    {
-      "description": "Never automerge major updates; require explicit Dependency Dashboard approval.",
+      "description": "Batch major updates once a month after a 14-day quarantine; they auto-merge only when every required check passes.",
       "matchUpdateTypes": [
         "major"
       ],
-      "automerge": false,
-      "dependencyDashboardApproval": true,
+      "schedule": [
+        "* 3-6 1 * *"
+      ],
+      "minimumReleaseAge": "14 days",
       "addLabels": [
-        "major-update",
-        "status/needs-review"
+        "major-update"
       ]
     },
     {
-      "description": "Require manual review and a longer cooling-off period for network, crypto, validation, and agent-runtime dependencies.",
+      "description": "Keep a longer cooling-off period for network, crypto, validation, and agent-runtime dependencies.",
       "matchPackageNames": [
         "fastmcp",
         "mcp",
@@ -92,56 +77,44 @@
         "uvicorn",
         "httpx"
       ],
-      "groupName": "security-sensitive runtime stack",
       "minimumReleaseAge": "10 days",
-      "automerge": false,
       "addLabels": [
         "area/security",
-        "status/needs-review",
         "runtime-risk"
       ]
     },
     {
-      "description": "Group GitHub Actions updates; SHA digest and non-major updates may merge after required checks.",
+      "description": "Label GitHub Actions updates; they join the weekly non-major group.",
       "matchManagers": [
         "github-actions"
       ],
-      "groupName": "github-actions",
       "matchUpdateTypes": [
         "digest",
         "patch",
         "minor"
       ],
-      "automerge": false,
       "addLabels": [
-        "area/ci",
-        "automerge:enabled"
+        "area/ci"
       ]
     },
     {
-      "description": "Treat Dockerfile and Compose updates as runtime-risk changes requiring review.",
+      "description": "Label Dockerfile and Compose updates as runtime-risk changes.",
       "matchManagers": [
         "dockerfile",
         "docker-compose"
       ],
-      "groupName": "docker",
-      "automerge": false,
       "addLabels": [
         "area/ci",
-        "runtime-risk",
-        "status/needs-review"
+        "runtime-risk"
       ]
     },
     {
-      "description": "Group Rust/Cargo updates and require manual review of native-extension changes.",
+      "description": "Label Rust/Cargo updates as supply-chain changes.",
       "matchManagers": [
         "cargo"
       ],
-      "groupName": "rust-cargo",
-      "automerge": false,
       "addLabels": [
-        "area/supply-chain",
-        "status/needs-review"
+        "area/supply-chain"
       ]
     },
     {
@@ -154,32 +127,27 @@
       ]
     },
     {
-      "description": "Group pre-commit hook updates; non-major changes may merge after required checks.",
+      "description": "Label pre-commit hook updates; they join the weekly non-major group.",
       "matchManagers": [
         "pre-commit"
       ],
-      "groupName": "pre-commit",
       "matchUpdateTypes": [
         "patch",
         "minor"
       ],
-      "automerge": false,
       "addLabels": [
-        "area/ci",
-        "automerge:enabled"
+        "area/ci"
       ]
     },
     {
-      "description": "Keep the Ruff Python package and pre-commit hook synchronized; require review because the repository enforces exact version parity.",
+      "description": "Keep the Ruff Python package and pre-commit hook synchronized in one branch because the repository enforces exact version parity.",
       "matchPackageNames": [
         "ruff",
         "astral-sh/ruff-pre-commit"
       ],
       "groupName": "ruff toolchain",
-      "automerge": false,
       "addLabels": [
-        "area/ci",
-        "status/needs-review"
+        "area/ci"
       ],
       "minimumReleaseAge": "7 days"
     },
@@ -194,18 +162,21 @@
       "enabled": false
     }
   ],
-  "automerge": false,
+  "automerge": true,
   "osvVulnerabilityAlerts": false,
   "vulnerabilityAlerts": {
     "enabled": true,
     "labels": [
       "dependencies",
       "area/security",
-      "security",
-      "risk:high",
-      "status/needs-review"
+      "security"
     ],
     "prCreation": "immediate",
-    "vulnerabilityFixStrategy": "highest"
-  }
+    "vulnerabilityFixStrategy": "highest",
+    "minimumReleaseAge": null,
+    "automerge": true
+  },
+  "schedule": [
+    "* 3-6 * * 1"
+  ]
 }
