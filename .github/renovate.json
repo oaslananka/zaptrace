@@ -6,9 +6,11 @@
     "group:allNonMajor"
   ],
   "timezone": "Europe/Istanbul",
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "Dependency Dashboard",
-  "dependencyDashboardAutoclose": true,
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Dependency Dashboard",
+    "autoclose": true
+  },
   "prConcurrentLimit": 3,
   "branchConcurrentLimit": 6,
   "prHourlyLimit": 2,

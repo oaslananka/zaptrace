@@ -239,34 +239,45 @@ def test_release_workflow_disables_dependency_caches() -> None:
     assert release.count("enable-cache: false") == setup_count
 
 
-def test_renovate_validator_uses_committed_npm_lockfile() -> None:
+def test_renovate_validator_uses_committed_pnpm_lockfile() -> None:
     workflow = (WORKFLOWS / "renovate-config.yml").read_text(encoding="utf-8")
-    package = json.loads((ROOT / ".github" / "renovate-validation" / "package.json").read_text(encoding="utf-8"))
-    lockfile = json.loads((ROOT / ".github" / "renovate-validation" / "package-lock.json").read_text(encoding="utf-8"))
+    validation = ROOT / ".github" / "renovate-validation"
+    package = json.loads((validation / "package.json").read_text(encoding="utf-8"))
+    policy = yaml.safe_load((validation / "pnpm-workspace.yaml").read_text(encoding="utf-8"))
+    lockfile = yaml.safe_load((validation / "pnpm-lock.yaml").read_text(encoding="utf-8"))
 
-    assert "npm ci --ignore-scripts" in workflow
+    assert "pnpm install --frozen-lockfile --ignore-scripts" in workflow
+    assert "run_install:" not in workflow
     assert "npm install --global" not in workflow
     assert ".github/renovate-validation/node_modules/.bin/renovate-config-validator --strict" in workflow
-    assert package["devDependencies"]["renovate"]
-    assert lockfile["lockfileVersion"] == 3
-    resolved = lockfile["packages"]["node_modules/renovate"]["version"]
-    assert resolved.startswith("44.")
-    assert resolved == package["devDependencies"]["renovate"].lstrip("^~")
+    assert "package_json_file: .github/renovate-validation/package.json" in workflow
+    assert re.fullmatch(r"pnpm@[0-9]+\.[0-9]+\.[0-9]+", package["packageManager"])
+    renovate = lockfile["importers"]["."]["devDependencies"]["renovate"]
+    assert renovate["specifier"] == package["devDependencies"]["renovate"]
+    assert renovate["version"].split("(", 1)[0] == renovate["specifier"]
+    assert policy["strictDepBuilds"] and policy["minimumReleaseAgeStrict"]
 
-    # The validation-only CLI must not retain the unpatched sprintf-js chain
-    # pulled in by global-agent 3 -> roarr 2. Hosted Renovate is independent.
     packages = lockfile["packages"]
-    assert package["overrides"]["global-agent"].startswith("4.")
-    assert packages["node_modules/global-agent"]["version"].startswith("4.")
-    assert not any(path.endswith("node_modules/roarr") for path in packages)
-    assert not any(path.endswith("node_modules/sprintf-js") for path in packages)
+    # The unused optional rotating logger cannot pull legacy mv/glob into the graph.
+    assert "mv" in policy["ignoredOptionalDependencies"]
+    assert not any(key.startswith(("mv@", "roarr@", "sprintf-js@")) for key in packages)
+    assert policy["overrides"]["global-agent"].startswith("4.")
 
-    # Renovate carries handlebars; older versions have critical JS injection
-    # advisories, fixed upstream in 4.7.10.
-    version = packages["node_modules/handlebars"]["version"]
-    assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version), "require a stable patched Handlebars release"
-    handlebars_version = tuple(int(part) for part in version.split("."))
-    assert handlebars_version >= (4, 7, 10)
+    # Advisory-fixed minimums apply to every resolved instance, including transitives.
+    minimums = {
+        "cross-spawn": (7, 1, 1),
+        "css-what": (8, 1, 0),
+        "glob": (14, 0, 6),
+        "handlebars": (4, 7, 10),
+        "minimatch": (11, 0, 8),
+        "tar": (8, 0, 2),
+    }
+    for name, minimum in minimums.items():
+        versions = [key.split("@", 1)[1] for key in packages if key.startswith(f"{name}@")]
+        assert versions, name
+        for version in versions:
+            assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version), (name, version)
+            assert tuple(int(part) for part in version.split(".")) >= minimum, (name, version)
 
 
 def test_scorecard_can_read_pull_request_check_runs() -> None:

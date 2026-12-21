@@ -96,7 +96,7 @@ def test_renovate_config_validation_is_time_bounded_and_least_privileged() -> No
     assert 1 <= job["timeout-minutes"] <= 10
     assert job["runs-on"] == "ubuntu-latest"
     install = next(step for step in job["steps"] if step["name"] == "Install locked Renovate CLI")
-    assert install["run"] == "npm ci --ignore-scripts --no-audit --no-fund"
+    assert install["run"] == "pnpm install --frozen-lockfile --ignore-scripts"
     validation = next(step for step in job["steps"] if step["name"] == "Validate Renovate configuration")
     assert validation["run"] == ".github/renovate-validation/node_modules/.bin/renovate-config-validator --strict"
 
