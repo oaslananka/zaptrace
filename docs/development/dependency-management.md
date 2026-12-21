@@ -9,13 +9,14 @@ ZapTrace uses standard ecosystem tooling:
 - Rust dependencies: `zaptrace_core/Cargo.toml` and `zaptrace_core/Cargo.lock`.
 - Container runtime: `Dockerfile`, `docker-compose.yml`, `requirements/container-runtime.txt`, and `requirements/container-apk.txt`.
 - GitHub Actions: pinned workflow actions.
-- Automation: Renovate for normal updates and Dependabot for GitHub-native security alerts/security updates.
+- Automation: Renovate for normal and security updates; Dependabot for GitHub-native security alerts only.
 
 ## Update policy
 
-- Patch/minor/digest updates may be automated when CI and stability checks pass.
-- Major updates require manual review.
-- Docker/base-runtime updates require extra caution even when CI passes.
+- Non-major updates arrive as one grouped pull request each Monday morning (Europe/Istanbul).
+- Major updates arrive once a month after a 14-day quarantine.
+- Every Renovate pull request merges through GitHub auto-merge once the six strict required checks pass on an up-to-date branch.
+- Docker/base-runtime updates still need the container lock steps below, so their pull requests may need a follow-up commit before they turn green.
 - Security updates should be triaged before routine feature work.
 
 ## Renovate PR admission
@@ -29,9 +30,9 @@ the repository's Actions jobs run on pull requests, not on unpublished
 with no external checks, preventing PR creation indefinitely.
 
 This does **not** authorize merging a PR from the Renovate check alone.
-Regular PR validation, the six protected `main` required checks, Mergify's
-low-risk scope restrictions, the maximum concurrent PR count, and manual
-review requirements for major, sensitive or container changes still apply.
+Regular PR validation, the six strict `main` required checks and the
+maximum concurrent PR count still apply; GitHub auto-merge waits for all of
+them on a branch that is up to date with `main`.
 If branches remain pending after their release-age window, inspect the
 Renovate Dependency Dashboard and actual branch checks; do not bypass
 cooling-off or batch-approve all major updates.

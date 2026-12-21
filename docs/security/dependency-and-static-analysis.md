@@ -38,4 +38,4 @@ ZapTrace supports `fastmcp>=3.4,<4` and `mcp>=1.28,<2`. Patch and minor updates
 within those lines may be proposed through Renovate under normal review policy.
 A new major line requires a dedicated migration issue, MCP registration/stdio/
 HTTP-auth/response-envelope compatibility evidence, and explicit maintainer
-review. Major updates are never routine automerge candidates.
+review. Major updates arrive monthly after a 14-day quarantine and merge only when every required check passes.

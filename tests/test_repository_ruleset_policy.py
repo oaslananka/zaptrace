@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
@@ -260,90 +259,6 @@ def test_ruleset_request_uses_fixed_github_origin(monkeypatch) -> None:
     }
 
 
-def test_mergify_queue_uses_stable_aggregate_required_checks() -> None:
-    config = yaml.safe_load((ROOT / ".mergify.yml").read_text(encoding="utf-8"))
-    expected = {
-        "Release gate summary",
-        "Security gate",
-        "Repository hooks",
-        "Repository hygiene",
-        "Dependency review",
-        "Container security gate",
-    }
-    expected_success = {f"check-success = {name}" for name in expected}
-    expected_failure = {f"check-failure = {name}" for name in expected}
-
-    queue = next(rule for rule in config["queue_rules"] if rule["name"] == "default")
-    assert set(queue["queue_conditions"]) == expected_success
-    assert set(queue["merge_conditions"]) == expected_success
-
-    automatic = next(rule for rule in config["pull_request_rules"] if rule["name"] == "automatic merge on CI success")
-    assert expected_success <= set(automatic["conditions"])
-
-    failure_rule = next(rule for rule in config["pull_request_rules"] if rule["name"] == "label CI failure")
-    assert set(failure_rule["conditions"][0]["or"]) == expected_failure
-
-
-def test_mergify_low_risk_renovate_uses_one_queue_authority() -> None:
-    config = yaml.safe_load((ROOT / ".mergify.yml").read_text(encoding="utf-8"))
-    # Auto-queue must not depend on an independently licensed Mergify product.
-    assert "merge_protections_settings" not in config
-    assert "merge_protections" not in config
-    rule = next(
-        rule for rule in config["pull_request_rules"] if rule["name"] == "queue verified low-risk Renovate updates"
-    )
-    conditions = set(rule["conditions"])
-    assert {"base = main", "author = renovate[bot]", "label = automerge:enabled"} <= conditions
-    # Mergify must not auto-queue an update while the Renovate age check is
-    # pending, even if all six mandatory software CI gates have passed.
-    assert "check-success = renovate/stability-days" in conditions
-    assert {
-        "-draft",
-        "-conflict",
-        "-label = status/needs-review",
-        "-label = risk:high",
-        "-label = runtime-risk",
-        "-label = security",
-        "-label = area/security",
-        "-label = automerge:disabled",
-        "-label = do-not-merge",
-        "-label = hold",
-    } <= conditions
-    assert {
-        r"-files ~= ^\.github/",
-        r"-files ~= ^Dockerfile",
-        r"-files ~= (^|/)docker-compose(?:\.[^.]+)?\.ya?ml",
-        r"-files ~= ^\.mergify\.ya?ml",
-    } <= conditions
-    assert {
-        "check-success = Release gate summary",
-        "check-success = Security gate",
-        "check-success = Repository hooks",
-        "check-success = Repository hygiene",
-        "check-success = Dependency review",
-        "check-success = Container security gate",
-    } <= conditions
-    assert rule["actions"]["queue"]["name"] == "default"
-
-
-def test_mergify_config_has_no_unsupported_dequeue_queue_action() -> None:
-    config = yaml.safe_load((ROOT / ".mergify.yml").read_text(encoding="utf-8"))
-
-    for rule in config["pull_request_rules"]:
-        queue_action = rule.get("actions", {}).get("queue")
-        if isinstance(queue_action, dict):
-            assert "method" not in queue_action
-
-
-def test_mergify_queue_is_solo_compatible_and_uses_in_place_checks() -> None:
-    config = yaml.safe_load((ROOT / ".mergify.yml").read_text(encoding="utf-8"))
-
-    assert config["merge_queue"]["mode"] == "serial"
-    assert config["merge_queue"]["max_parallel_checks"] == 1
-    queue = next(rule for rule in config["queue_rules"] if rule["name"] == "default")
-    assert queue["batch_size"] == 1
-
-    automatic = next(rule for rule in config["pull_request_rules"] if rule["name"] == "automatic merge on CI success")
-    string_conditions = [condition for condition in automatic["conditions"] if isinstance(condition, str)]
-    assert not any("approved-reviews-by" in condition for condition in string_conditions)
-    assert all(rule["name"] != "request review on new PR" for rule in config["pull_request_rules"])
+def test_no_merge_bot_config_remains() -> None:
+    # Renovate enables GitHub auto-merge; the strict ruleset is the only merge gate.
+    assert not (ROOT / ".mergify.yml").exists()
