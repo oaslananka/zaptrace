@@ -22,7 +22,7 @@ def test_docker_runtime_bundles_ngspice_for_simulation_gate() -> None:
 def test_docker_uses_pinned_alpine_base_without_apt() -> None:
     dockerfile = Path("Dockerfile").read_text(encoding="utf-8")
 
-    assert dockerfile.count("FROM python@sha256:2dd78ad5cf13a0b68f5134dc49aa9950203a8cf4b7463431b9f3b398287c5059") == 2
+    assert dockerfile.count("FROM python@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e") == 2
     assert "apk add --no-cache" in dockerfile
     assert "apk add --no-cache build-base cargo patchelf rust" in dockerfile
     assert "apt-get" not in dockerfile

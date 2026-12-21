@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
+
+import pytest
 
 from zaptrace.core.models import (
     BoardDefinition,
@@ -76,7 +79,17 @@ def test_manufacturing_artifact_classification_preserves_supported_families() ->
     assert {name: classify_manufacturing_artifact(Path(name)) for name in cases} == cases
 
 
-def test_collect_manufacturing_evidence_from_bundle(tmp_path: Path) -> None:
+class _ProfileVerificationDay(date):
+    """A day inside the bundled fab profiles' verification window."""
+
+    @classmethod
+    def today(cls) -> date:
+        return date(2026, 7, 1)
+
+
+def test_collect_manufacturing_evidence_from_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Profile staleness has its own tests; keep this one independent of the wall clock.
+    monkeypatch.setattr("zaptrace.fab.profile.date", _ProfileVerificationDay)
     generate_manufacturing_bundle(_design(), tmp_path, prefix="EvidenceBoard", fab_profile="jlcpcb-2layer")
 
     evidence = collect_manufacturing_evidence(tmp_path, fab_profile="jlcpcb-2layer")
