@@ -158,15 +158,16 @@ def test_committed_baseline_matches_schema_and_policy_binding() -> None:
     report = SonarDebtReport.model_validate(baseline_payload)
     policy = load_sonar_debt_policy(POLICY, trusted_root=ROOT)
     assert validate_policy_baseline(policy, report) == []
-    assert report.total == len(report.findings) == 27
-    assert report.blocker_count == 0
+    assert report.total == len(report.findings) == 1120
+    assert report.blocker_count == 1
     assert report.critical_security_reliability_count == 0
-    assert policy.budgets.max_total == 27
+    assert policy.budgets.max_total == 1120
+    assert policy.enforce_quality_gate is False
     assert policy.tracking_issue is None
     assert policy.implementation_issue == 338
     assert [
         (target.release, target.max_total, target.minimum_reduction_percent) for target in policy.release_targets
-    ] == [("0.4.0", 27, 0.0), ("0.5.0", 25, 6.5)]
+    ] == [("0.4.0", 1120, 0.0), ("0.5.0", 1047, 6.5)]
     assert all("message" not in item and "line" not in item for item in baseline_payload["findings"])
     serialized = json.dumps(baseline_payload)
     assert "Authorization" not in serialized

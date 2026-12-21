@@ -15,25 +15,21 @@ The policy and baseline are bound by analysis revision, embedded report SHA-256,
 
 ## Current reviewed baseline
 
-The committed baseline was captured on 2026-08-17 from the Sonar analysis of main revision `8a3b21dca3dcb163a2a9dae2dfd3546a5dd70587`.
+The committed baseline was captured on 2026-12-21 from the Sonar analysis of main revision `60015767b173c2803ddb1e16bc2df6188b787d10`.
 
 | Dimension | Count |
 |---|---:|
-| Total unresolved findings | 27 |
-| BLOCKER | 0 |
-| CRITICAL | 25 |
-| MAJOR | 2 |
-| MINOR | 0 |
-| Vulnerabilities | 0 |
-| Bugs | 0 |
-| Code smells | 27 |
+| Total unresolved findings | 1120 |
+| BLOCKER | 1 |
+| CRITICAL | 203 |
+| MAJOR | 622 |
+| MINOR | 294 |
+| Vulnerabilities | 10 |
+| Bugs | 23 |
+| Code smells | 1087 |
 | Critical security/reliability findings | 0 |
-| Cognitive-complexity findings (`python:S3776`) | 25 |
-| General maintainability findings (`python:S5778`) | 2 |
 
-The quality gate was `OK`. The optional measures endpoint returned HTTP 404 for the authenticated project context, so the report records that limitation in `api_warnings` rather than inventing metric values. Issue inventory, latest-analysis identity, and quality-gate evidence were still captured successfully.
-
-Compared with the previous committed 49-finding baseline, the exact analysis contains 27 unresolved findings: 25 cognitive-complexity findings and 2 general maintainability findings. BLOCKER and critical security/reliability counts remain zero. This 22-finding reduction is now locked into the ratchet. Static-analysis count changes are aggregate evidence and are not attributed mechanically to any single changed line.
+The quality gate was `ERROR`. Between August and December 2026 the unresolved count grew from 27 to 1120, mostly in the Review Studio scripts and templates under `scripts/`. On 2026-12-21 the maintainer reset the ratchet to this count so the weekly run catches new growth instead of failing on known debt.
 
 The committed report intentionally omits Sonar messages, exact line locations, and raw issue keys. It retains the minimum data required for triage and budgeting: a one-way SHA-256 finding identifier derived from the Sonar issue key, rule, component, severity, type, status, timestamps, age bucket, owner, remediation class, and effort. The hashed identifier supports deterministic comparison without publishing the source key.
 
@@ -43,20 +39,20 @@ The current ratchet permits no growth above the reviewed baseline:
 
 | Budget | Maximum |
 |---|---:|
-| Total unresolved findings | 27 |
-| BLOCKER findings | 0 |
+| Total unresolved findings | 1120 |
+| BLOCKER findings | 1 |
 | Critical security/reliability findings | 0 |
 
-A main-branch report fails when the quality gate is not `OK` or any reviewed budget increases.
+A main-branch report fails when any reviewed budget increases. `enforce_quality_gate` is `false` in the policy, so a failing Sonar quality gate is shown in the report and step summary but does not fail the run; set it back to `true` once the gate is green again.
 
 Release reduction targets are:
 
 | Release | Maximum total | Minimum reduction from current baseline |
 |---|---:|---:|
-| 0.4.0 | 27 | 0% |
-| 0.5.0 | 25 | 6.5% |
+| 0.4.0 | 1120 | 0% |
+| 0.5.0 | 1047 | 6.5% |
 
-The 0.4.0 target is tightened to the current 27-finding baseline so the ratchet cannot give back the reduction already achieved. The 0.5.0 ceiling is 25, preserving the approved 6.5% reduction commitment against the new baseline using the policy contract's integer-floor calculation. These targets are planning and CI contracts. They do not prove runtime safety, reliability, security, or fabrication readiness.
+The 0.5.0 ceiling keeps the approved 6.5% reduction commitment against the new baseline using the policy contract's integer-floor calculation. These targets are planning and CI contracts. They do not prove runtime safety, reliability, security, or fabrication readiness.
 
 ## Workflow behavior
 

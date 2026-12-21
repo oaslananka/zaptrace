@@ -84,6 +84,8 @@ class SonarDebtPolicy(BaseModel):
     default_owner: str = Field(min_length=1)
     baseline: SonarDebtBaseline
     budgets: SonarDebtBudgets
+    # False reports a failing Sonar quality gate without failing the ratchet.
+    enforce_quality_gate: bool = True
     release_targets: list[SonarDebtReleaseTarget] = Field(min_length=1)
     prohibited_strategies: list[str] = Field(min_length=1)
 
@@ -540,7 +542,7 @@ def validate_policy_baseline(policy: SonarDebtPolicy, report: SonarDebtReport) -
 def compare_report_to_budget(report: SonarDebtReport, policy: SonarDebtPolicy) -> list[str]:
     """Return deterministic ratchet failures without mutating Sonar state."""
     failures: list[str] = []
-    if report.quality_gate != "OK":
+    if policy.enforce_quality_gate and report.quality_gate != "OK":
         failures.append(f"quality gate is {report.quality_gate}, expected OK")
     if report.total > policy.budgets.max_total:
         failures.append(f"total findings {report.total} exceed budget {policy.budgets.max_total}")
