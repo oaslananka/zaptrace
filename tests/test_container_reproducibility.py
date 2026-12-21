@@ -104,11 +104,15 @@ def test_committed_alpine_runtime_manifest_matches_pinned_base_repository() -> N
     manifest = Path("requirements/container-apk.txt")
 
     assert manifest.read_text(encoding="utf-8").splitlines() == [
-        "libcrypto3=3.5.9-r0",
-        "libssl3=3.5.9-r0",
-        "musl=1.2.6-r3",
-        "musl-utils=1.2.6-r3",
-        "ngspice=46-r0",
+        "busybox=1.38.0-r13",
+        "busybox-binsh=1.38.0-r13",
+        "libcrypto3=3.5.10-r0",
+        "libssl3=3.5.10-r0",
+        "musl=1.2.6-r7",
+        "musl-utils=1.2.6-r7",
+        "ngspice=47-r0",
+        "sqlite-libs=3.54.1-r1",
+        "ssl_client=1.38.0-r13",
         "zlib=1.4-r0",
     ]
 
