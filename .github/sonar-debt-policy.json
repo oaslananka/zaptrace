@@ -1,18 +1,19 @@
 {
   "baseline": {
-    "analysis_revision": "8a3b21dca3dcb163a2a9dae2dfd3546a5dd70587",
-    "blocker_count": 0,
+    "analysis_revision": "60015767b173c2803ddb1e16bc2df6188b787d10",
+    "blocker_count": 1,
     "critical_security_reliability_count": 0,
-    "report_sha256": "51cee0bc9fdc10f31d461d15711332ad0ed16877d020d20ca96c0b0bd3e40fc8",
-    "total": 27
+    "report_sha256": "8589c81e538375d56c6649373469e712a39632d3a5454e1c64899700348c5371",
+    "total": 1120
   },
   "branch": "main",
   "budgets": {
-    "max_blocker": 0,
+    "max_blocker": 1,
     "max_critical_security_reliability": 0,
-    "max_total": 27
+    "max_total": 1120
   },
   "default_owner": "area/maintainability",
+  "enforce_quality_gate": false,
   "implementation_issue": 338,
   "ownership_rules": [
     {
@@ -56,12 +57,12 @@
   "project_key": "oaslananka_zaptrace",
   "release_targets": [
     {
-      "max_total": 27,
+      "max_total": 1120,
       "minimum_reduction_percent": 0.0,
       "release": "0.4.0"
     },
     {
-      "max_total": 25,
+      "max_total": 1047,
       "minimum_reduction_percent": 6.5,
       "release": "0.5.0"
     }

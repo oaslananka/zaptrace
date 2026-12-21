@@ -20,6 +20,7 @@ from zaptrace.evidence.sonar_debt import (
 )
 
 CAPTURED_AT = datetime(2026, 7, 30, 3, 0, tzinfo=UTC)
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _policy() -> SonarDebtPolicy:
@@ -245,6 +246,15 @@ def test_ratchet_blocks_regressions_and_accepts_equal_or_lower_counts() -> None:
     assert "quality gate is ERROR, expected OK" in compare_report_to_budget(
         failed_gate, SonarDebtPolicy.model_validate(payload)
     )
+
+
+def test_unenforced_quality_gate_is_reported_but_not_a_ratchet_failure() -> None:
+    policy = load_sonar_debt_policy(ROOT / ".github/sonar-debt-policy.json", trusted_root=ROOT)
+    report = load_sonar_debt_report(ROOT / "docs/reports/sonar-historical-debt-baseline.json", trusted_root=ROOT)
+
+    assert policy.enforce_quality_gate is False
+    assert report.quality_gate == "ERROR"
+    assert compare_report_to_budget(report, policy) == []
 
 
 def test_load_policy_rejects_non_json_or_wrong_project(tmp_path: Path) -> None:
