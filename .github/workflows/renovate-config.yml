@@ -6,7 +6,8 @@ on:
       - ".github/renovate.json"
       - ".github/workflows/renovate-config.yml"
       - ".github/renovate-validation/package.json"
-      - ".github/renovate-validation/package-lock.json"
+      - ".github/renovate-validation/pnpm-lock.yaml"
+      - ".github/renovate-validation/pnpm-workspace.yaml"
   push:
     branches:
       - main
@@ -15,7 +16,8 @@ on:
       - ".github/renovate.json"
       - ".github/workflows/renovate-config.yml"
       - ".github/renovate-validation/package.json"
-      - ".github/renovate-validation/package-lock.json"
+      - ".github/renovate-validation/pnpm-lock.yaml"
+      - ".github/renovate-validation/pnpm-workspace.yaml"
   workflow_dispatch:
 
 permissions:
@@ -29,9 +31,7 @@ jobs:
   validate:
     name: Strict config validation
     runs-on: ubuntu-latest
-    # The locked dev CLI includes an upstream-unpatched recursive-pattern
-    # parser (GHSA-vfj7-8cjw-p6xm). Limit availability impact while waiting
-    # for an official dependency-tree fix; never suppress the advisory.
+    # Keep validation bounded and do not run dependency lifecycle scripts.
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -42,11 +42,16 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: "24.22.1"
+          node-version: "24.24.0"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: .github/renovate-validation/package.json
 
       - name: Install locked Renovate CLI
         working-directory: .github/renovate-validation
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Validate Renovate configuration
         run: .github/renovate-validation/node_modules/.bin/renovate-config-validator --strict
