@@ -269,8 +269,8 @@ def test_renovate_validator_uses_committed_pnpm_lockfile() -> None:
         "css-what": (8, 1, 0),
         "glob": (14, 0, 6),
         "handlebars": (4, 7, 10),
-        "minimatch": (11, 0, 8),
-        "tar": (8, 0, 2),
+        "minimatch": (11, 0, 25),  # GHSA-p9q2-3w37-w9wr
+        "tar": (8, 2, 2),  # GHSA-q375-c72j-q2hj and GHSA-h4px-73qx-fmc4
     }
     for name, minimum in minimums.items():
         versions = [key.split("@", 1)[1] for key in packages if key.startswith(f"{name}@")]
