@@ -32,7 +32,7 @@ jobs:
       heavy_ci: ${{ steps.classify.outputs.heavy_ci }}
       test_mode: ${{ steps.classify.outputs.test_mode }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -69,7 +69,7 @@ jobs:
           echo "Non-heavy PR; skipping validation environment parity."
           echo "Non-heavy PR; validation environment parity skipped." >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
         if: needs.changes.outputs.heavy_ci == 'true'
@@ -136,7 +136,7 @@ jobs:
           echo "Docs-only PR; skipping MCP compatibility contract."
           echo "Docs-only PR; MCP compatibility contract skipped." >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
         if: needs.changes.outputs.full_ci == 'true'
@@ -176,7 +176,7 @@ jobs:
     needs: changes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
@@ -226,7 +226,7 @@ jobs:
         if: needs.changes.outputs.test_mode == 'docs'
         run: echo "Docs-only PR; Python compatibility lanes skipped." >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         if: needs.changes.outputs.test_mode != 'docs'
         with:
           persist-credentials: false
@@ -301,7 +301,7 @@ jobs:
           echo "Non-heavy PR; skipping generated-board release gate."
           echo "Non-heavy PR; generated-board release gate skipped." >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
         if: needs.changes.outputs.heavy_ci == 'true'
@@ -361,7 +361,7 @@ jobs:
           echo "Non-heavy PR; skipping Docker image smoke."
           echo "Non-heavy PR; Docker image smoke skipped." >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
         if: needs.changes.outputs.heavy_ci == 'true'
@@ -405,7 +405,7 @@ jobs:
           echo "Non-heavy PR; skipping KiCad oracle."
           echo "Non-heavy PR; KiCad oracle skipped." >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
         if: needs.changes.outputs.heavy_ci == 'true'
@@ -473,7 +473,7 @@ jobs:
           echo "Non-heavy PR; skipping package build."
           echo "Non-heavy PR; package build skipped." >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
         if: needs.changes.outputs.heavy_ci == 'true'
@@ -510,7 +510,7 @@ jobs:
     needs: changes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
@@ -567,7 +567,7 @@ jobs:
     needs: [changes, validation-environment, distribution-clean-install, lint, mcp-compatibility, test-lane-policy, test, test-compatibility, coverage, rust, build, docs-stale, benchmark-001, generated-board-release-gate, kicad-oracle, docker-image-smoke]
     if: always()
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
