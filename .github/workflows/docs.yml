@@ -32,7 +32,7 @@ concurrency:
 jobs:
   build:
     name: Build site
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     outputs:
@@ -90,7 +90,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: build
     if: github.event_name == 'push' && needs.build.outputs.docs_status_passed == 'true'
     permissions:
@@ -109,7 +109,7 @@ jobs:
 
   freshness-check:
     name: Post-deploy freshness verification
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [build, deploy]
     if: github.event_name == 'push' && needs.build.outputs.docs_status_passed == 'true'
     permissions:
